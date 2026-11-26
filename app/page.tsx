@@ -403,6 +403,7 @@ function MainForm() {
       t: (formData.telefono || '').trim(),
       p: prendas,
       tot: granTotal,
+      fe: formData.fechaEntrega || '',
     })
 
     // Si ya se guardó este MISMO pedido sin cambios, reutilizamos el recibo ya generado
@@ -491,6 +492,10 @@ function MainForm() {
   const handleWhatsApp = async () => {
     if (!formData.cliente || !formData.telefono) {
       alert('Ingresa el nombre y el teléfono del cliente.')
+      return
+    }
+    if (!formData.fechaEntrega) {
+      alert('Por favor selecciona la Fecha y Hora de Entrega antes de enviar el comprobante por WhatsApp.')
       return
     }
 

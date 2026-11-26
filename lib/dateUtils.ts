@@ -57,6 +57,20 @@ export function parseDateParts(dateStr?: string | null) {
   }
 }
 
+const MESES_ES = [
+  'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+  'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+]
+
+export function formatFriendlyDate(dateStr?: string | null): string {
+  if (!dateStr) return ''
+  const parts = parseDateParts(dateStr)
+  if (!parts.date) return ''
+  const [year, month, day] = parts.date.split('-').map(Number)
+  if (!year || !month || !day || month < 1 || month > 12) return parts.date
+  return `${day} DE ${MESES_ES[month - 1].toUpperCase()} DE ${year}`
+}
+
 export function getDayName(dateStr?: string | null): string {
   if (!dateStr) return ''
   const parts = parseDateParts(dateStr)
@@ -74,10 +88,11 @@ export function formatEntregaCompleta(dateStr?: string | null): string {
   const parts = parseDateParts(dateStr)
   if (!parts.date) return dateStr
   const day = getDayName(parts.date)
+  const friendly = formatFriendlyDate(parts.date)
   if (parts.time) {
-    return `${day ? day + ', ' : ''}${parts.date} a las ${parts.time}`
+    return `${day ? day + ', ' : ''}${friendly} a las ${parts.time}`
   }
-  return `${day ? day + ', ' : ''}${parts.date}`
+  return `${day ? day + ', ' : ''}${friendly}`
 }
 
 export function formatDateTime(dateStr?: string | null): string {
@@ -85,7 +100,7 @@ export function formatDateTime(dateStr?: string | null): string {
 }
 
 export function formatDateOnly(dateStr?: string | null): string {
-  return parseDateParts(dateStr).date
+  return formatFriendlyDate(dateStr) || parseDateParts(dateStr).date
 }
 
 export function formatTimeOnly(dateStr?: string | null): string {

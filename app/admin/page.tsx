@@ -9,8 +9,12 @@ function getCurrentLocalTimeStr() {
 }
 
 function StickerPrintView({ data }: { data: any }) {
-  const totalPrendas = data.prendas?.reduce((acc: number, item: any) => acc + (Number(item.cantidad) || 0), 0) || data.totalPrendas || 1
-  const granTotal = data.prendas?.reduce((acc: number, item: any) => acc + (Number(item.valorTotal) || 0), 0) || data.valorPagar || data.granTotal || 0
+  const totalPrendas = Array.isArray(data?.prendas)
+    ? data.prendas.reduce((acc: number, item: any) => acc + (Number(item?.cantidad) || 0), 0)
+    : (Number(data?.totalPrendas) || 1)
+  const granTotal = Array.isArray(data?.prendas)
+    ? data.prendas.reduce((acc: number, item: any) => acc + (Number(item?.valorTotal) || 0), 0)
+    : (Number(data?.valorPagar) || Number(data?.granTotal) || 0)
 
   return (
     <div
@@ -44,17 +48,17 @@ function StickerPrintView({ data }: { data: any }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #000', paddingBottom: '10px' }}>
           <span style={{ fontSize: '24px', fontWeight: 'bold' }}>RECIBO #</span>
-          <span style={{ fontSize: '32px', fontWeight: 'bold' }}>{data.numeroRecibo && data.numeroRecibo !== 'N/A' ? data.numeroRecibo : '____'}</span>
+          <span style={{ fontSize: '32px', fontWeight: 'bold' }}>{data?.numeroRecibo && data?.numeroRecibo !== 'N/A' ? data.numeroRecibo : '____'}</span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
           <span style={{ fontSize: '48px', fontWeight: 'bold', textAlign: 'center', maxWidth: '100%', lineHeight: '1.2', wordWrap: 'break-word', whiteSpace: 'normal' }}>
-            {data.clienteNombre || data.cliente || '___________'}
+            {data?.clienteNombre || data?.cliente || '___________'}
           </span>
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <strong style={{ fontSize: '32px' }}>Entrega:</strong>
           <span style={{ fontSize: '32px', fontWeight: 'bold', textAlign: 'right', maxWidth: '350px' }}>
-            {data.fechaEntrega ? formatEntregaCompleta(data.fechaEntrega) : '___________'}
+            {data?.fechaEntrega ? formatEntregaCompleta(data.fechaEntrega) : '___________'}
           </span>
         </div>
       </div>
@@ -66,11 +70,53 @@ function StickerPrintView({ data }: { data: any }) {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <strong style={{ fontSize: '38px' }}>TOTAL:</strong>
-          <span style={{ fontSize: '48px', fontWeight: 'bold' }}>${granTotal.toLocaleString('es-CO')}</span>
+          <span style={{ fontSize: '48px', fontWeight: 'bold' }}>${Number(granTotal).toLocaleString('es-CO')}</span>
         </div>
       </div>
     </div>
   )
+}
+
+class AdminErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean; error: any }> {
+  constructor(props: any) {
+    super(props)
+    this.state = { hasError: false, error: null }
+  }
+
+  static getDerivedStateFromError(error: any) {
+    return { hasError: true, error }
+  }
+
+  componentDidCatch(error: any, errorInfo: any) {
+    console.error('AdminErrorBoundary caught exception:', error, errorInfo)
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div style={{ textAlign: 'center', padding: '3rem 1.5rem', backgroundColor: '#fff', borderRadius: '1rem', margin: '2rem auto', maxWidth: '500px', boxShadow: '0 10px 25px rgba(0,0,0,0.08)' }}>
+          <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚠️</div>
+          <h2 style={{ color: '#be185d', margin: '0 0 1rem 0' }}>Inconveniente al cargar el panel</h2>
+          <p style={{ color: '#475569', fontSize: '0.95rem', lineHeight: '1.5', marginBottom: '1.5rem' }}>
+            Ocurrió un error temporal al mostrar los datos del panel. Por favor recarga para restablecer la vista.
+          </p>
+          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
+            <button
+              onClick={() => {
+                this.setState({ hasError: false, error: null })
+                window.location.reload()
+              }}
+              className="btn btn-primary"
+              style={{ padding: '0.75rem 1.5rem' }}
+            >
+              🔄 Recargar Panel
+            </button>
+          </div>
+        </div>
+      )
+    }
+    return this.props.children
+  }
 }
 
 function PasswordGate({
@@ -87,8 +133,12 @@ function PasswordGate({
   const [error, setError] = useState(false)
 
   useEffect(() => {
-    if (localStorage.getItem(`auth_${title}`) === 'true') {
-      setAuth(true)
+    try {
+      if (typeof window !== 'undefined' && localStorage.getItem(`auth_${title}`) === 'true') {
+        setAuth(true)
+      }
+    } catch (e) {
+      console.warn('localStorage error:', e)
     }
   }, [title])
 
@@ -110,7 +160,11 @@ function PasswordGate({
           onSubmit={(e) => {
             e.preventDefault()
             if (pin === correctPin) {
-              localStorage.setItem(`auth_${title}`, 'true')
+              try {
+                localStorage.setItem(`auth_${title}`, 'true')
+              } catch (err) {
+                console.warn('localStorage set error:', err)
+              }
               setAuth(true)
               setError(false)
             } else {
@@ -572,7 +626,10 @@ function AdminDashboard() {
     }
   }
 
-  const normalizeStr = (str: string) => str ? str.normalize('NFD').replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase() : ""
+  const normalizeStr = (str: any) => {
+    if (str === null || str === undefined) return ""
+    return String(str).normalize('NFD').replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, "").toLowerCase()
+  }
 
   const activeOperators = useMemo(() => operadoras.filter((op) => op.activa), [operadoras])
 
@@ -1155,9 +1212,9 @@ function AdminDashboard() {
                           <small style={{ color: '#64748b' }}>{r.telefono}</small>
                         </td>
                         <td style={{ padding: '0.75rem', maxWidth: '300px' }}>
-                          <div style={{ fontWeight: 'bold' }}>{r.totalPrendas || (r.prendas ? r.prendas.reduce((acc: number, p: any) => acc + (Number(p.cantidad) || 1), 0) : 1)} prendas</div>
+                          <div style={{ fontWeight: 'bold' }}>{r.totalPrendas || (Array.isArray(r.prendas) ? r.prendas.reduce((acc: number, p: any) => acc + (Number(p.cantidad) || 1), 0) : 1)} prendas</div>
                           <ul style={{ paddingLeft: '1rem', margin: '0.2rem 0', fontSize: '0.85rem' }}>
-                            {r.prendas ? r.prendas.map((p: any, i: number) => (
+                            {Array.isArray(r.prendas) ? r.prendas.map((p: any, i: number) => (
                               <li key={i} style={{ marginBottom: '4px' }}>
                                 {p.cantidad}x {p.descripcion} - <strong>${(Number(p.valorTotal) || Number(p.valorUnitario) || 0).toLocaleString('es-CO')}</strong>
                                 {p.operadoraId && p.operadoraId !== r.operadoraId && (
@@ -1173,20 +1230,20 @@ function AdminDashboard() {
                         </td>
                         <td style={{ padding: '0.75rem', fontSize: '0.85rem' }}>
                           <div style={{ fontSize: '0.95rem', fontWeight: 'bold', color: '#0f172a', marginBottom: '0.2rem' }}>
-                            Total: ${(r.valorPagar || r.granTotal || 0).toLocaleString('es-CO')}
+                            Total: ${(Number(r.valorPagar || r.granTotal) || 0).toLocaleString('es-CO')}
                           </div>
                           <div style={{ fontWeight: 'bold', color: r.tipoPago === 'Cancelado' ? '#16a34a' : r.tipoPago === 'Abono' ? '#ca8a04' : '#ef4444' }}>
                             {r.tipoPago || 'Pendiente'}
                           </div>
                           {r.tipoPago === 'Abono' && (
                             <div style={{ color: '#64748b' }}>
-                              Abono: ${r.abono?.toLocaleString('es-CO')} <br />
-                              Saldo: ${r.saldo?.toLocaleString('es-CO')}
+                              Abono: ${Number(r.abono || 0).toLocaleString('es-CO')} <br />
+                              Saldo: ${Number(r.saldo || 0).toLocaleString('es-CO')}
                             </div>
                           )}
                           {r.tipoPago !== 'Abono' && r.tipoPago !== 'Cancelado' && (
                             <div style={{ color: '#64748b' }}>
-                              Deuda: ${r.saldo !== undefined ? r.saldo.toLocaleString('es-CO') : 'Calculando...'}
+                              Deuda: ${r.saldo != null ? Number(r.saldo).toLocaleString('es-CO') : 'Calculando...'}
                             </div>
                           )}
                         </td>
@@ -1251,6 +1308,32 @@ function AdminDashboard() {
                               >
                                 ✏️ Cambiar fecha/hora
                               </button>
+                              {r.telefono && r.fechaEntrega && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    let cleanPhone = String(r.telefono).replace(/\s+/g, '')
+                                    if (!cleanPhone.startsWith('57') && cleanPhone.length === 10) cleanPhone = '57' + cleanPhone
+                                    else if (cleanPhone.startsWith('+')) cleanPhone = cleanPhone.substring(1)
+                                    const msg = `¡Hola, ${r.cliente || r.clienteNombre}! 👗🧵 Te recordamos que la fecha estimada de entrega de tu orden #${r.numeroRecibo || ''} en *El Vestier* es: *${formatEntregaCompleta(r.fechaEntrega)}*. ¡Muchas gracias!`
+                                    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank')
+                                  }}
+                                  style={{
+                                    background: 'none',
+                                    border: 'none',
+                                    color: '#16a34a',
+                                    cursor: 'pointer',
+                                    fontSize: '0.75rem',
+                                    padding: '2px 0',
+                                    textDecoration: 'underline',
+                                    display: 'block',
+                                    marginTop: '2px',
+                                    fontWeight: '600',
+                                  }}
+                                >
+                                  📲 Enviar fecha por WhatsApp
+                                </button>
+                              )}
                             </div>
                           )}
                         </td>
@@ -1519,7 +1602,9 @@ function AdminDashboard() {
 export default function AdminPage() {
   return (
     <PasswordGate correctPin="admin" title="Acceso Administradora">
-      <AdminDashboard />
+      <AdminErrorBoundary>
+        <AdminDashboard />
+      </AdminErrorBoundary>
     </PasswordGate>
   )
 }
