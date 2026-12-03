@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react'
 import { formatDateTime, formatDateOnly, formatTimeOnly, getDayName, parseDateParts, formatEntregaCompleta } from '@/lib/dateUtils'
+import WhatsAppBotPanel from '@/components/WhatsAppBotPanel'
 
 function getCurrentLocalTimeStr() {
   const tzOffset = new Date().getTimezoneOffset() * 60000
@@ -218,7 +219,7 @@ function AdminDashboard() {
   const [editingEntregaId, setEditingEntregaId] = useState<string | null>(null)
   const [tempEntregaVal, setTempEntregaVal] = useState<string>('')
 
-  const [activeTab, setActiveTab] = useState<'list' | 'reports' | 'asistencia' | 'caja'>('list')
+  const [activeTab, setActiveTab] = useState<'list' | 'reports' | 'asistencia' | 'caja' | 'bot'>('list')
   const [reportStart, setReportStart] = useState('')
   const [reportEnd, setReportEnd] = useState('')
   const [reportOpId, setReportOpId] = useState('ALL')
@@ -822,7 +823,7 @@ function AdminDashboard() {
           </div>
         )}
 
-        <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.5rem' }}>
+        <div style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', borderBottom: '2px solid #e2e8f0', paddingBottom: '0.5rem', flexWrap: 'wrap' }}>
           <button
             onClick={() => setActiveTab('list')}
             style={{
@@ -887,7 +888,25 @@ function AdminDashboard() {
           >
             Caja Registradora
           </button>
+          <button
+            onClick={() => setActiveTab('bot')}
+            style={{
+              background: 'none',
+              border: 'none',
+              fontSize: '1.1rem',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              color: activeTab === 'bot' ? 'var(--primary-pink)' : '#64748b',
+              borderBottom: activeTab === 'bot' ? '3px solid var(--primary-pink)' : 'none',
+              paddingBottom: '0.5rem',
+              marginBottom: '-0.65rem',
+            }}
+          >
+            🤖 Bot WhatsApp
+          </button>
         </div>
+
+        {activeTab === 'bot' && <WhatsAppBotPanel />}
 
         {activeTab === 'reports' && (
           <div style={{ backgroundColor: '#fff', padding: '2rem', borderRadius: '0.5rem', border: '1px solid #e2e8f0', marginBottom: '2rem' }}>
