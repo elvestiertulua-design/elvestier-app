@@ -767,41 +767,50 @@ export default function WhatsAppBotPanel() {
       {/* SUBTAB 4: GUÍA DE INSTALACIÓN */}
       {subTab === 'guia' && (
         <div style={{ backgroundColor: '#fff', padding: '1.5rem', borderRadius: '0.75rem', border: '1px solid #e2e8f0', lineHeight: '1.6', color: '#334155' }}>
-          <h3 style={{ marginTop: 0, color: 'var(--primary-pink)' }}>📱 Guía Paso a Paso para Instalar en tus 2 Celulares Android</h3>
+          <h3 style={{ marginTop: 0, color: 'var(--primary-pink)' }}>📱 Guía Paso a Paso con WhatsAuto (para tus 2 Celulares Android)</h3>
           <p style={{ fontSize: '0.92rem' }}>
             Repite estos sencillos pasos en el <strong>Celular 1</strong> y luego en el <strong>Celular 2</strong>. La única diferencia es pegar la <strong>URL de Celular 1</strong> en el primer equipo y la <strong>URL de Celular 2</strong> en el segundo.
           </p>
 
           <ol style={{ paddingLeft: '1.25rem', display: 'flex', flexDirection: 'column', gap: '0.85rem', fontSize: '0.92rem' }}>
             <li>
-              <strong>Descarga la app desde Google Play Store:</strong> Busca e instala <strong>&quot;AutoResponder para WA&quot;</strong> (del desarrollador <em>TK Studio</em>, ícono verde con robot/rayo).
+              <strong>Descarga WhatsAuto desde Google Play Store:</strong> Busca e instala <strong>&quot;WhatsAuto - App de respuesta automática&quot;</strong> en ambos celulares Android.
             </li>
             <li>
-              <strong>Otorga permiso de notificaciones:</strong> Al abrirla, acepta el permiso de <em>Acceso a notificaciones</em> para AutoResponder (así puede leer y responder sin riesgo de bloqueo).
+              <strong>Otorga el permiso de notificaciones:</strong> Al abrir WhatsAuto y activar el interruptor principal, acepta el permiso de <em>Acceso a notificaciones</em> para que pueda responder sin riesgo de bloqueo.
             </li>
             <li>
-              <strong>Selecciona WhatsApp Business:</strong> En el menú de AutoResponder → <em>Ajustes</em> → elige <strong>WhatsApp Business</strong> como la app que va a responder.
+              <strong>Elige WhatsApp Business como app compatible:</strong> Toca el menú superior izquierdo (☰) → <strong>&quot;Aplicaciones compatibles&quot; (Supported apps)</strong> → activa <strong>WhatsApp Business</strong> (y desactiva las demás apps que no quieras usar).
             </li>
             <li>
-              <strong>Crea 1 sola regla maestra (botón +):</strong>
+              <strong>Activa la respuesta desde nuestro servidor:</strong>
               <ul style={{ marginTop: '0.4rem', paddingLeft: '1.2rem' }}>
-                <li><strong>Mensaje recibido:</strong> activa <strong>&quot;Todos (*)&quot;</strong> (para que todo mensaje pase por el cerebro de El Vestier).</li>
-                <li><strong>Mensaje de respuesta:</strong> activa la casilla <strong>&quot;Conectar a tu propio servidor web&quot; (Web Server)</strong>.</li>
-                <li><strong>URL del servidor:</strong> pega la URL de <strong>Celular 1</strong> (en el primer celular) o la URL de <strong>Celular 2</strong> (en el segundo celular) que copiaste arriba.</li>
-                <li><strong>Receptor:</strong> selecciona <strong>&quot;Individuales&quot;</strong> (así nunca responde en grupos).</li>
-                <li>Guarda la regla tocando el ícono de chulo (✓).</li>
+                <li>En la pantalla principal de WhatsAuto, toca la pestaña <strong>&quot;Inicio&quot; (Home)</strong> o entra al menú (☰) → <strong>&quot;Respuesta personalizada&quot; / &quot;Servidor&quot; (Custom Reply / Server Reply)</strong>.</li>
+                <li>Activa la opción <strong>&quot;Respuesta de servidor&quot; (Server Reply / Responder desde servidor)</strong>.</li>
+                <li>En el campo <strong>URL del servidor (Server URL)</strong>, pega el enlace que copiaste arriba:
+                  <br />• En el <strong>Celular 1</strong> → pega la <strong>URL de Celular 1</strong> (termina en <code>linea=linea1</code>).
+                  <br />• En el <strong>Celular 2</strong> → pega la <strong>URL de Celular 2</strong> (termina en <code>linea=linea2</code>).
+                </li>
+                <li>Toca <strong>Guardar</strong> (puedes presionar <em>&quot;Enviar solicitud de prueba&quot;</em> para confirmar que responde con éxito).</li>
               </ul>
             </li>
             <li>
-              <strong>Evita que Android cierre la app en segundo plano:</strong> Ve a <em>Ajustes del celular → Aplicaciones → AutoResponder para WA → Batería</em> y selecciona <strong>&quot;Sin restricciones&quot;</strong>.
+              <strong>Configura a quién responder (evitar grupos):</strong> Ve a la pestaña <strong>&quot;Contactos&quot; (Contacts)</strong> dentro de WhatsAuto → elige <strong>&quot;Todos&quot; (Everyone)</strong> y asegúrate de dejar <strong>DESACTIVADA</strong> la opción <em>&quot;Activar para grupos&quot;</em>.
             </li>
             <li>
-              <strong>Prueba real:</strong> Escribe <em>&quot;Hola&quot;</em> desde otro celular al número de cada línea y verás al bot respondiendo automáticamente. ¡Si el cliente escribe un número de recibo (ej. 4087), el bot consultará la base de datos de El Vestier en vivo!
+              <strong>Enciende el bot y desactiva el ahorro de batería:</strong>
+              <ul style={{ marginTop: '0.4rem', paddingLeft: '1.2rem' }}>
+                <li>En la pantalla principal de WhatsAuto, activa el interruptor <strong>&quot;Respuesta automática ACTIVADA&quot;</strong>.</li>
+                <li>Ve a <em>Ajustes del celular → Aplicaciones → WhatsAuto → Batería</em> y elige <strong>&quot;Sin restricciones&quot;</strong> para que Android nunca lo cierre en segundo plano.</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Prueba real:</strong> Escribe <em>&quot;Hola&quot;</em> desde otro número a cada línea y verifica que responde el menú de El Vestier. ¡Prueba también escribir un número de recibo real (ej: 4087)!
             </li>
           </ol>
 
           <div style={{ marginTop: '1rem', padding: '1rem', backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '0.5rem', fontSize: '0.88rem', color: '#166534' }}>
-            <strong>💡 Consejo importante sobre WhatsApp Business:</strong> Desactiva el &quot;Mensaje de bienvenida&quot; y &quot;Mensaje de ausencia&quot; propios de WhatsApp Business en ambos celulares para que no se envíen respuestas duplicadas junto con el bot.
+            <strong>💡 Consejo importante sobre WhatsApp Business:</strong> En ambos celulares entra a <em>WhatsApp Business → Herramientas para la empresa</em> y desactiva el <strong>&quot;Mensaje de bienvenida&quot;</strong> y el <strong>&quot;Mensaje de ausencia&quot;</strong> propios de WhatsApp para evitar respuestas duplicadas.
           </div>
         </div>
       )}

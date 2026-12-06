@@ -4,6 +4,7 @@ import { BotConfig, BotSession, getBotConfig, getBotState, saveBotState } from '
 
 export interface IncomingBotMessage {
   sender: string
+  phone?: string
   message: string
   linea?: string // 'linea1' | 'linea2' | custom
   isGroup?: boolean
@@ -325,7 +326,7 @@ export async function processWhatsAppMessage(input: IncomingBotMessage): Promise
   }
 
   const state = await getBotState()
-  const senderKey = makeSenderKey(sender, lineaId)
+  const senderKey = makeSenderKey(input.phone || sender, lineaId)
   const now = Date.now()
 
   const existingSession: BotSession = state.sessions[senderKey] || {
@@ -383,7 +384,8 @@ export async function processWhatsAppMessage(input: IncomingBotMessage): Promise
 
   const receiptNumInMsg = extractReceiptNumber(rawMessage)
   const phoneInMsg = extractPhoneFromMessage(rawMessage)
-  const senderPhone = last10Digits(sender).length === 10 ? last10Digits(sender) : null
+  const explicitPhone = input.phone && last10Digits(input.phone).length === 10 ? last10Digits(input.phone) : null
+  const senderPhone = explicitPhone || (last10Digits(sender).length === 10 ? last10Digits(sender) : null)
 
   const isGreeting =
     /^(hola|buen(os|as)\s*(dias|tardes|noches)?|buenas|saludos|hey|oli|holi|que\s*tal|como\s*estan)\b[!?.]*$/i.test(norm) ||
