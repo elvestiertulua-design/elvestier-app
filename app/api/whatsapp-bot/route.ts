@@ -4,6 +4,15 @@ import { processWhatsAppMessage } from '@/lib/whatsappBot'
 
 export const dynamic = 'force-dynamic'
 
+// WhatsAuto decodifica la respuesta como Latin-1 si no se declara el charset,
+// lo que daña tildes y emojis. Siempre declaramos UTF-8 de forma explícita.
+function jsonUtf8(data: unknown, init?: { status?: number }) {
+  return new NextResponse(JSON.stringify(data), {
+    status: init?.status ?? 200,
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+  })
+}
+
 function isGroupFromPayload(body: any): boolean {
   if (body?.isGroup === true || body?.isGroup === 'true') return true
   const groupName = body?.group_name ? String(body.group_name).trim() : ''
@@ -24,7 +33,7 @@ export async function GET(request: Request) {
   // Optional support if WhatsAuto is tested or configured via GET
   if (messageFromQuery !== null) {
     if (config.secretKey && keyFromUrl !== config.secretKey) {
-      return NextResponse.json({ error: 'Clave de seguridad incorrecta', reply: '' }, { status: 401 })
+      return jsonUtf8({ error: 'Clave de seguridad incorrecta', reply: '' }, { status: 401 })
     }
     const result = await processWhatsAppMessage({
       sender: senderFromQuery,
@@ -35,13 +44,13 @@ export async function GET(request: Request) {
       isTest: false,
       persistState: true,
     })
-    return NextResponse.json({
+    return jsonUtf8({
       reply: result.reply || '',
       replies: result.reply ? [{ message: result.reply }] : [],
     })
   }
 
-  return NextResponse.json({
+  return jsonUtf8({
     ok: true,
     service: 'El Vestier WhatsApp Bot Webhook',
     reply: '✅ Conexión exitosa con el Bot de El Vestier',
@@ -107,7 +116,7 @@ export async function POST(request: Request) {
         isTest: true,
         persistState: true,
       })
-      return NextResponse.json({
+      return jsonUtf8({
         ok: true,
         ...result,
       })
@@ -115,7 +124,7 @@ export async function POST(request: Request) {
 
     // Validate secret key if configured
     if (config.secretKey && keyFromUrl !== config.secretKey) {
-      return NextResponse.json(
+      return jsonUtf8(
         { error: 'Clave de seguridad incorrecta', reply: '', replies: [] },
         { status: 401 }
       )
@@ -133,7 +142,7 @@ export async function POST(request: Request) {
       })
 
       if (!result.reply) {
-        return NextResponse.json({ replies: [] })
+        return jsonUtf8({ replies: [] })
       }
 
       const replyObj: Record<string, any> = { message: result.reply }
@@ -141,7 +150,7 @@ export async function POST(request: Request) {
         replyObj.delay = result.delaySeconds
       }
 
-      return NextResponse.json({
+      return jsonUtf8({
         replies: [replyObj],
       })
     }
@@ -165,15 +174,15 @@ export async function POST(request: Request) {
         persistState: !isWhatsAutoTest,
       })
 
-      return NextResponse.json({
+      return jsonUtf8({
         reply: result.reply || '',
         replies: result.reply ? [{ message: result.reply }] : [],
       })
     }
 
-    return NextResponse.json({ reply: '', replies: [] })
+    return jsonUtf8({ reply: '', replies: [] })
   } catch (error) {
     console.error('Error in /api/whatsapp-bot:', error)
-    return NextResponse.json({ reply: '', replies: [] }, { status: 200 })
+    return jsonUtf8({ reply: '', replies: [] }, { status: 200 })
   }
 }
